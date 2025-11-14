@@ -1,0 +1,433 @@
+/* ---------------------- */
+/* 🌐 Base Layout */
+/* ---------------------- */
+.attendance-container {
+  padding: 20px 30px;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  background: #f7f9fb;
+  color: #333;
+  min-height: 100vh;
+}
+
+/* ---------------------- */
+/* 🧭 Header */
+/* ---------------------- */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.header-title-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-title-buttons h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* ---------------------- */
+/* 📊 Summary Cards */
+/* ---------------------- */
+.summary-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.card {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.card span {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card.green { background: #4caf50; }
+.card.blue { background: #2196f3; }
+.card.red { background: #f44336; }
+.card.orange { background: #ff9800; }
+
+/* ---------------------- */
+/* 🧩 Filters */
+/* ---------------------- */
+.filters-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 12px 15px;
+  margin-bottom: 22px;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-item select,
+.filter-item input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.filter-item select:focus,
+.filter-item input:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.15);
+}
+
+.search-box {
+  background: #f3f4f6;
+  padding: 5px 10px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.search-box input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  padding-left: 5px;
+}
+
+/* ---------------------- */
+/* 📅 Attendance Table */
+/* ---------------------- */
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.attendance-table th, 
+.attendance-table td {
+  padding: 9px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+}
+
+.attendance-table th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #444;
+}
+
+.attendance-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.present-row td {
+  background: #f8fff8;
+}
+
+.absent-row td {
+  background: #fff8f8;
+}
+
+/* Employee Info (No avatar) */
+.employee-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emp-name {
+  font-weight: 600;
+  color: #111827;
+  font-size: 13px;
+}
+
+.emp-team {
+  font-size: 12px;
+  color: black;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.status-badge.present {
+  background: #e7f6e7;
+  color: #1b5e20;
+}
+
+.status-badge.absent {
+  background: #fdeaea;
+  color: #b71c1c;
+}
+
+/* View Button */
+.view-btn {
+  background: #e8f5e9;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-btn:hover {
+  background: #c8e6c9;
+}
+
+/* ---------------------- */
+/* 📄 Table Footer + Pagination */
+/* ---------------------- */
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding: 12px 15px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  font-size: 13px;
+}
+
+.rows-dropdown select {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 13px;
+  outline: none;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination button {
+  background: #4caf50;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #43a047;
+}
+
+.pagination button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* ---------------------- */
+/* 🪟 Modal */
+/* ---------------------- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 14px;
+  width: 450px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #000;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222;
+}
+
+.modal-header p {
+  font-size: 13px;
+  color: #555;
+  margin-top: 2px;
+}
+
+.status-chip {
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-chip.present {
+  background: #e7f6e7;
+  color: #1b5e20;
+}
+
+.status-chip.absent {
+  background: #fdeaea;
+  color: #b71c1c;
+}
+
+/* ---------------------- */
+/* 📋 Modal Body */
+/* ---------------------- */
+.modal-body {
+  font-size: 13px;
+  color: #444;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin-bottom: 15px;
+}
+
+.info-grid p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  background: #e3f2fd;
+  color: #1565c0;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* ---------------------- */
+/* 📈 Performance Bar */
+/* ---------------------- */
+.performance-section {
+  margin-top: 15px;
+}
+
+.performance-section h4 {
+  font-size: 13px;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #222;
+}
+
+.performance-bar {
+  width: 100%;
+  height: 8px;
+  background: #eee;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.performance-fill {
+  height: 100%;
+  background: #4caf50;
+  border-radius: 5px;
+  transition: width 0.3s ease-in-out;
+}
+
+.performance-section span {
+  display: block;
+  text-align: right;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #333;
+}

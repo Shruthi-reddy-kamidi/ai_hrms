@@ -1,0 +1,465 @@
+/* ----------------------------
+   Super Admin Payroll Styles
+   Modern UI – Clean & Professional
+----------------------------- */
+
+.payroll-container {
+  padding: 30px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Fade animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.payroll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.payroll-header h2 {
+  color: #2c3e50;
+  font-weight: 600;
+  font-size: 1.7rem;
+}
+
+/* Table Wrapper */
+.table-wrapper {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.payroll-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+.payroll-table thead tr {
+  background: #1e90ff;
+  color: black;
+}
+
+.payroll-table th,
+.payroll-table td {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e0e6ef;
+  font-size: 0.95rem;
+}
+
+.payroll-table th {
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.payroll-table tbody tr:hover {
+  background: #f0f6ff;
+  transition: 0.2s ease;
+}
+
+/* Row Actions */
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: none;
+  background: #eef2f7;
+  color: #34495e;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn.small {
+  width: 34px;
+  height: 34px;
+}
+
+.icon-btn:hover {
+  background: #1e90ff;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.icon-btn.delete:hover {
+  background: #e74c3c;
+}
+
+/* Modals (shared styling) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-content,
+.history-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  max-width: 720px;
+  width: 90%;
+  animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e90ff;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 14px 14px 0 0;
+}
+
+.modal-header h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+/* Close button */
+.close,
+.close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.close:hover,
+.close-btn:hover {
+  color: #ffdddd;
+}
+
+/* History Table */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.history-table th {
+  background: #f3f6fb;
+  text-align: left;
+  padding: 10px;
+  font-weight: 600;
+}
+
+.history-table td {
+  padding: 10px;
+  border-top: 1px solid #e0e6ef;
+}
+
+.history-table tr:hover {
+  background: #f9fcff;
+}
+
+/* Download Button */
+.btn.download,
+.download-btn {
+  background: #1e90ff;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.btn.download:hover,
+.download-btn:hover {
+  background: #1873cc;
+  transform: translateY(-1px);
+}
+
+/* No Data Text */
+.no-data {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .payroll-container {
+    padding: 15px;
+  }
+
+  .payroll-table th,
+  .payroll-table td {
+    font-size: 0.85rem;
+    padding: 10px;
+  }
+
+  .icon-btn.small {
+    width: 30px;
+    height: 30px;
+  }
+
+  .modal-content,
+  .history-card {
+    width: 95%;
+  }
+}
+.superadmin-payroll-container {
+  padding: 20px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header-section h2 {
+  color: #333;
+  font-weight: 600;
+}
+
+.add-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.add-btn:hover {
+  background-color: #0069d9;
+}
+
+/* ===== MODAL OVERLAY ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+/* ===== MODAL CONTAINER ===== */
+.payroll-modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+  animation: scaleIn 0.25s ease-in-out;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #007bff;
+  color: white;
+  padding: 14px 20px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+/* ===== FORM LAYOUT ===== */
+.payroll-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 30px;
+  padding: 20px;
+}
+
+.payroll-form label {
+  font-weight: 500;
+  color: #333;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.payroll-form input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.payroll-form input:focus {
+  border-color: #007bff;
+}
+
+/* ===== ACTION BUTTONS ===== */
+.payroll-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 20px;
+  gap: 10px;
+  border-top: 1px solid #eee;
+}
+
+.cancel-btn {
+  background-color: #e0e0e0;
+  color: #333;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.save-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.save-btn:hover {
+  background-color: #218838;
+}
+
+.cancel-btn:hover {
+  background-color: #d6d6d6;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .payroll-modal {
+    width: 90%;
+  }
+
+  .payroll-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.summary-cards {
+  display: flex;
+  justify-content: space-around;
+  margin: 20px 0;
+  gap: 1rem;
+}
+
+.summary-cards .card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  padding: 15px 25px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card-icon {
+  font-size: 28px;
+}
+
+.card-icon.users {
+  color: #4caf50;
+}
+.card-icon.payroll {
+  color: #2196f3;
+}
+.card-icon.avg {
+  color: #ff9800;
+}
+

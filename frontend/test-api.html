@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+    .test-section { margin-bottom: 30px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+    h2 { color: #333; margin-top: 0; }
+    .result { background: #f9f9f9; padding: 10px; border-left: 4px solid #007bff; margin: 10px 0; }
+    .success { border-left-color: #28a745; }
+    .error { border-left-color: #dc3545; }
+    pre { background: #f5f5f5; padding: 10px; overflow-x: auto; font-size: 12px; }
+    button { background: #007bff; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>HRMS API Test Dashboard</h1>
+    
+    <div class="test-section">
+      <h2>1. Super Admin Clock In/Out (Date: 2025-11-13)</h2>
+      <button onclick="testClockAPI()">Test API</button>
+      <div id="clockResult"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>2. Super Admin Attendance Statistics</h2>
+      <button onclick="testStatsAPI()">Test API</button>
+      <div id="statsResult"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>3. Admin Attendance Records</h2>
+      <button onclick="testAdminAttendanceAPI()">Test API</button>
+      <div id="adminResult"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3001/api';
+
+    async function testClockAPI() {
+      const resultDiv = document.getElementById('clockResult');
+      try {
+        const response = await fetch(`${API_BASE}/super-admin/clockinout/date/2025-11-13`);
+        const data = await response.json();
+        resultDiv.innerHTML = `<div class="result success"><strong>✓ Success</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="result error"><strong>✗ Error:</strong> ${error.message}</div>`;
+      }
+    }
+
+    async function testStatsAPI() {
+      const resultDiv = document.getElementById('statsResult');
+      try {
+        const response = await fetch(`${API_BASE}/super-admin/attendance-statistics?date=2025-11-13`);
+        const data = await response.json();
+        resultDiv.innerHTML = `<div class="result success"><strong>✓ Success</strong><pre>${JSON.stringify(data, null, 2)}</pre></div>`;
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="result error"><strong>✗ Error:</strong> ${error.message}</div>`;
+      }
+    }
+
+    async function testAdminAttendanceAPI() {
+      const resultDiv = document.getElementById('adminResult');
+      try {
+        const response = await fetch(`${API_BASE}/admin/attendance`);
+        const data = await response.json();
+        const dataStr = JSON.stringify(data, null, 2);
+        resultDiv.innerHTML = `<div class="result success"><strong>✓ Success</strong><pre>${dataStr.substring(0, 1000)}...</pre></div>`;
+      } catch (error) {
+        resultDiv.innerHTML = `<div class="result error"><strong>✗ Error:</strong> ${error.message}</div>`;
+      }
+    }
+
+    // Auto-test on load
+    window.onload = () => {
+      console.log('Page loaded, running auto-tests in 2 seconds...');
+      setTimeout(() => {
+        testClockAPI();
+        testStatsAPI();
+        testAdminAttendanceAPI();
+      }, 2000);
+    };
+  </script>
+</body>
+</html>

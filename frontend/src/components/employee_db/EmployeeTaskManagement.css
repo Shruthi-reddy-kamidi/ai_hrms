@@ -1,0 +1,68 @@
+.task-management-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.task-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.status.pending {
+  background-color: #f0ad4e;
+}
+
+.status.in\ progress {
+  background-color: #0275d8;
+}
+
+.status.completed {
+  background-color: #5cb85c;
+}
+
+.status-update {
+  margin-top: 10px;
+}
+
+.comments-section {
+  margin-top: 15px;
+}
+
+.comments-section ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+.comments-section input {
+  width: calc(100% - 70px);
+  padding: 5px;
+  margin-top: 5px;
+}
+
+.comments-section button {
+  padding: 5px 10px;
+  margin-left: 5px;
+  cursor: pointer;
+}

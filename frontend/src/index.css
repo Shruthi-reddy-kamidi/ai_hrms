@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Base styles */
+html, body, #root { 
+  height: 100%; 
+}
+
+body {
+  background-color: #f3f4f6;
+  color: #0f172a;
+}
+
+/* Utility classes */
+.text-primary {
+  color: #0f172a;
+}
+
+.text-muted {
+  color: black;
+}
+
+.bg-card {
+  background-color: #ffffff;
+}
+
+.bg-gradient-sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+}
+
+.bg-active {
+  background: linear-gradient(90deg, rgba(6,182,212,0.12), rgba(6,182,212,0.06));
+}
+
+.accent-color {
+  color: #06b6d4;
+}

@@ -1,0 +1,99 @@
+.settings-field {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.settings-field:last-child {
+  border-bottom: none;
+}
+
+.settings-field label {
+  font-size: 0.75rem;
+  color: black;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.settings-field p {
+  font-size: 0.875rem;
+  color: #1f2937;
+  margin: 0;
+}
+
+.dropdown-content {
+  padding: 0.5rem 0;
+  background-color: #f9fafb;
+}
+
+/* Profile Section */
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.profile-pic-small {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-icon-small {
+  font-size: 2.5rem;
+  color: #9ca3af;
+}
+
+.user-name {
+  font-weight: 500;
+  color: #1f2937;
+  margin: 0;
+}
+
+.user-role {
+  font-size: 0.875rem;
+  color: black;
+  margin: 0;
+}
+
+/* Actions Section */
+.dropdown-actions {
+  padding: 0.5rem 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #374151;
+  font-size: 0.875rem;
+}
+
+.dropdown-item:hover {
+  background-color: #f3f4f6;
+}
+
+.dropdown-item.danger {
+  color: #dc2626;
+}
+
+.dropdown-item.danger:hover {
+  background-color: #fef2f2;
+}
+
+.dropdown-item i {
+  font-size: 1rem;
+  color: black;
+}
+
+.dropdown-item.danger i {
+  color: #dc2626;
+}

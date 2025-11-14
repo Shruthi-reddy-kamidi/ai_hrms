@@ -1,0 +1,141 @@
+.attendance-dashboard {
+  padding: 20px;
+  font-family: "Inter", sans-serif;
+  background: #f9fafb;
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+  font-size: 28px;
+  color: #1f2937;
+}
+
+.dashboard-header p {
+  font-size: 14px;
+  color: black;
+}
+
+.clock-controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.clock-btn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+.clock-btn:hover {
+  transform: scale(1.05);
+}
+
+.clock-in {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+.clock-out {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+}
+.break-btn {
+  background: linear-gradient(135deg, #facc15, #ca8a04);
+  color: black;
+}
+
+.popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  animation: fadeInOut 4s ease forwards;
+  z-index: 1000;
+}
+
+@keyframes fadeInOut {
+  0% {opacity: 0; transform: translateY(-20px);}
+  10% {opacity: 1; transform: translateY(0);}
+  90% {opacity: 1; transform: translateY(0);}
+  100% {opacity: 0; transform: translateY(-20px);}
+}
+
+.summary-cards {
+  display: flex;
+  justify-content: space-around;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  flex: 1;
+  min-width: 180px;
+  text-align: center;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #374151;
+}
+
+.card p {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.charts {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.chart-container {
+  flex: 1;
+  min-width: 300px;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.pie-chart {
+  max-width: 300px;
+}
+
+.attendance-history table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.attendance-history th,
+.attendance-history td {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.attendance-history th {
+  background: #f3f4f6;
+  font-weight: bold;
+}

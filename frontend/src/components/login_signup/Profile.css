@@ -1,0 +1,187 @@
+/* Page container */
+.profile-container {
+  padding: 1.5rem; /* p-6 */
+  max-width: 42rem; /* max-w-2xl */
+  margin: 0 auto; /* mx-auto */
+}
+
+/* Page title */
+.profile-title {
+  font-size: 1.5rem; /* text-2xl */
+  font-weight: 600;  /* font-semibold */
+  margin-bottom: 1.5rem; /* mb-6 */
+}
+
+/* Card */
+.profile-card {
+  background: #ffffff; /* bg-white */
+  border-radius: 0.5rem; /* rounded-lg */
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06); /* shadow-md */
+  padding: 1.5rem; /* p-6 */
+}
+
+/* Form spacing */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* space-y-4 */
+}
+
+/* Labels */
+.profile-label {
+  display: block;
+  font-size: 0.875rem; /* text-sm */
+  font-weight: 500; /* font-medium */
+  color: #374151; /* text-gray-700 */
+  margin-bottom: 0.25rem; /* mb-1 */
+}
+
+/* Input wrapper (for icons) */
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.75rem; /* left-3 */
+  top: 0.75rem; /* top-3 */
+  color: #9ca3af; /* text-gray-400 */
+}
+
+/* Inputs */
+.profile-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  padding-left: 2.5rem; /* pl-10 */
+  border: 1px solid #d1d5db; /* border */
+  border-radius: 0.5rem; /* rounded-lg */
+  font-size: 1rem;
+}
+
+.profile-input:focus {
+  outline: none; /* focus:outline-none */
+  border-color: #2563eb; /* focus:border-primary */
+  box-shadow: 0 0 0 2px #2563eb; /* focus:ring-2 focus:ring-primary */
+}
+
+.profile-input:disabled {
+  background-color: #f3f4f6; /* disabled:bg-gray-100 */
+}
+
+/* Button group */
+.button-group {
+  margin-top: 1.5rem; /* mt-6 */
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem; /* gap-3 */
+}
+
+/* Buttons */
+.btn-cancel {
+  padding: 0.5rem 1rem; /* px-4 py-2 */
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: white;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background-color: #f9fafb; /* hover:bg-gray-50 */
+}
+
+.btn-primary {
+  padding: 0.5rem 1rem; /* px-4 py-2 */
+  background-color: #2563eb; /* bg-primary */
+  color: white;
+  border-radius: 0.5rem; /* rounded-lg */
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: #1e40af; /* hover:bg-primary-dark */
+}
+
+/* Secondary card */
+.profile-info-card {
+  margin-top: 1.5rem; /* mt-6 */
+  background: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  padding: 1.5rem;
+}
+
+/* Section titles */
+.profile-info-title {
+  font-size: 1.125rem; /* text-lg */
+  font-weight: 500; /* font-medium */
+  margin-bottom: 1rem; /* mb-4 */
+}
+
+/* Info text */
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; /* space-y-2 */
+  font-size: 0.875rem; /* text-sm */
+}
+
+.profile-info span {
+  font-weight: 500; /* font-medium */
+}
+
+/* Profile image section */
+.profile-image-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.5rem; /* space before form */
+  position: relative;
+}
+
+.profile-avatar {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 9999px; /* rounded-full */
+  object-fit: cover;
+  border: 2px solid #e5e7eb; /* gray-200 border */
+}
+
+.upload-btn {
+  position: absolute;
+  bottom: 0;
+  right: 40%;
+  background: #2563eb;
+  color: white;
+  border-radius: 9999px;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-btn:hover {
+  background: #1e40af;
+}
+.input-wrapper {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.profile-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  padding-left: 2.5rem; /* space for icon */
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}

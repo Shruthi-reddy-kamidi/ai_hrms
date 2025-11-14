@@ -1,0 +1,223 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { authAPI } from "../../services/api";
+import { auth } from "../../services/auth";
+import { FaUserCircle, FaEnvelope, FaLock, FaArrowRight } from "react-icons/fa";
+import "./Login.css";
+
+export default function Login() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Helper: return correct dashboard path
+  const getDashboardPath = (role) => {
+    switch (role) {
+      case "superadmin":
+        return "/super_admin_db/dashboard";
+      case "admin":
+        return "/admin_db/dashboard";
+      case "employee":
+        return "/employee_db/dashboard";
+      default:
+        return "/login";
+    }
+  };
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    let user = null;
+    let userRole = null;
+
+    // Demo accounts with complete user data
+    const demoAccounts = {
+      "superadmin@demo.com": {
+        password: "super123",
+        role: "superadmin",
+        userData: {
+          id: "SA001",
+          name: "Super Admin",
+          email: "superadmin@demo.com",
+          department: "Executive",
+          position: "System Administrator",
+          phone: "+1 234-567-8900",
+          address: "123 Admin Street",
+          role: "superadmin",
+        },
+      },
+      "admin@demo.com": {
+        password: "admin123",
+        role: "admin",
+        userData: {
+          id: "ADM001",
+          name: "Admin User",
+          email: "admin@demo.com",
+          department: "Administration",
+          position: "Department Administrator",
+          phone: "+1 234-567-8901",
+          address: "456 Admin Avenue",
+          role: "admin",
+        },
+      },
+      "employee@demo.com": {
+        password: "emp123",
+        role: "employee",
+        userData: {
+          id: "EMP001",
+          name: "Employee User",
+          email: "employee@demo.com",
+          department: "IT",
+          position: "Software Developer",
+          phone: "+1 234-567-8902",
+          address: "789 Employee Lane",
+          role: "employee",
+        },
+      },
+    };
+
+    // Check demo accounts
+    const demoAccount = demoAccounts[email];
+    if (demoAccount && demoAccount.password === password) {
+      userRole = demoAccount.role;
+      user = demoAccount.userData;
+    }
+
+    // 2️⃣ If not a demo account, try API authentication
+    if (!user) {
+      try {
+        const response = await authAPI.login(email, password);
+        if (response.success) {
+          user = response.user;
+          userRole = response.user.role;
+        }
+      } catch (error) {
+        console.log("API login failed, trying with updated credentials...");
+
+        // 3️⃣ Fallback to localStorage for registered users
+        const existingUsers = JSON.parse(
+          localStorage.getItem("hrms_users") || "[]"
+        );
+        const foundUser = existingUsers.find(
+          (u) => u.email === email && u.password === password
+        );
+
+        if (foundUser) {
+          user = foundUser;
+          userRole = foundUser.role;
+        }
+      }
+    }
+
+    // 4️⃣ If user found → login success
+    if (user && userRole) {
+      // Ensure required user data is present
+      if (!user.id) user.id = Date.now().toString();
+      if (!user.role) user.role = userRole;
+      if (!user.name) user.name = email.split("@")[0];
+      if (!user.department) user.department = "Unassigned";
+      if (!user.position)
+        user.position = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+
+      // Set localStorage items
+      localStorage.setItem("hrms_logged_in", "true");
+      localStorage.setItem("current_user", JSON.stringify(user));
+      localStorage.setItem("hrms_user_role", userRole);
+
+      // Dispatch auth change event
+      window.dispatchEvent(new Event("hrms_auth_change"));
+
+      // Get correct dashboard path
+      const dashboardPath = getDashboardPath(userRole);
+
+      // Add small delay to ensure state is updated
+      setTimeout(() => {
+        navigate(dashboardPath, { replace: true });
+      }, 100);
+    } else {
+      alert(
+        "Invalid credentials.\n\nDemo Logins:\n" +
+          "Super Admin → superadmin@demo.com / super123\n" +
+          "Admin → admin@demo.com / admin123\n" +
+          "Employee → employee@demo.com / emp123"
+      );
+    }
+  }
+
+  return (
+    <div className="login-container">
+      <div className="login-box">
+        <div className="login-content">
+          <div className="login-header">
+            <div className="logo-wrapper">
+              <div className="logo-circle">
+                <FaUserCircle size={32} />
+              </div>
+            </div>
+            <h1 className="welcome-text">Welcome Back</h1>
+            <p className="login-subtitle">Enter your credentials to access your account</p>
+          </div>
+
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <div className="input-wrapper">
+                <FaEnvelope className="input-icon" />
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="form-input"
+                />
+                <div className="input-highlight"></div>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div className="input-wrapper">
+                <FaLock className="input-icon" />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="form-input"
+                />
+                <div className="input-highlight"></div>
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <Link to="/forgot-password" className="forgot-password">
+                Forgot Password?
+              </Link>
+            </div>
+
+            <button 
+              type="submit" 
+              className={`login-button ${isLoading ? 'loading' : ''}`}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <span className="loading-spinner"></span>
+              ) : (
+                <>
+                  Sign In 
+                  <FaArrowRight className="button-icon" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="login-footer">
+            <p>
+              Don't have an account? <Link to="/signup" className="signup-link">Sign up</Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,150 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { authAPI } from "../../services/api";
+import { auth } from "../../services/auth";
+import { FaUserCircle, FaEnvelope, FaLock, FaArrowRight } from "react-icons/fa";
+import "./Login.css";
+
+export default function Login() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setIsLoading(true);
+    let user = null;
+    let userRole = null;
+
+    try {
+      const response = await authAPI.login(email, password);
+      if (response.success) {
+        user = response.user;
+        userRole = response.user.role;
+      }
+    } catch (error) {
+      console.log("API login failed, checking local storage...");
+      const existingUsers = JSON.parse(localStorage.getItem("hrms_users") || "[]");
+      const foundUser = existingUsers.find(
+        (u) => u.email === email && u.password === password
+      );
+
+      if (foundUser) {
+        user = foundUser;
+        userRole = foundUser.role;
+      }
+    }
+
+    if (user && userRole) {
+      if (!user.id) user.id = Date.now().toString();
+      if (!user.role) user.role = userRole;
+      if (!user.name) user.name = email.split("@")[0];
+      if (!user.department) user.department = "Unassigned";
+      if (!user.position)
+        user.position = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+
+      localStorage.setItem("hrms_logged_in", "true");
+      localStorage.setItem("current_user", JSON.stringify(user));
+      localStorage.setItem("hrms_user_role", userRole);
+      window.dispatchEvent(new Event("hrms_auth_change"));
+
+      const dashboardPath = getDashboardPath(userRole);
+      navigate(dashboardPath, { replace: true });
+    } else {
+      alert("Invalid credentials. Please try again.");
+    }
+    setIsLoading(false);
+  }
+
+  // Helper: return correct dashboard path
+  const getDashboardPath = (role) => {
+    switch (role) {
+      case "superadmin":
+        return "/super_admin_db/dashboard";
+      case "admin":
+        return "/admin_db/dashboard";
+      case "employee":
+        return "/employee_db/dashboard";
+      default:
+        return "/login";
+    }
+  };
+
+  return (
+    <div className="login-container">
+      <div className="login-box">
+        <div className="login-content">
+          <div className="login-header">
+            <div className="logo-wrapper">
+              <div className="logo-circle">
+                <FaUserCircle size={32} />
+              </div>
+            </div>
+            <h1 className="welcome-text">Welcome Back</h1>
+            <p className="login-subtitle">Enter your credentials to access your account</p>
+          </div>
+
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="form-group">
+              <div className="input-wrapper">
+                <FaEnvelope className="input-icon" />
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="form-input"
+                />
+                <div className="input-highlight"></div>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div className="input-wrapper">
+                <FaLock className="input-icon" />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="form-input"
+                />
+                <div className="input-highlight"></div>
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <Link to="/forgot-password" className="forgot-password">
+                Forgot Password?
+              </Link>
+            </div>
+
+            <button 
+              type="submit" 
+              className={`login-button ${isLoading ? 'loading' : ''}`}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <span className="loading-spinner"></span>
+              ) : (
+                <>
+                  Sign In 
+                  <FaArrowRight className="button-icon" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="login-footer">
+            <p>
+              Don't have an account? <Link to="/signup" className="signup-link">Sign up</Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
