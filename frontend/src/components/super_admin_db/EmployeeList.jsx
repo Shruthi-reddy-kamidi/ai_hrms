@@ -164,7 +164,7 @@ const EmployeeList = ({ isAdmin, onView, onEdit }) => {
                         onChange={() => {
                           if (isAdmin) {
                             setEmployees(emps =>
-                              emps.map(emp =>
+                              emps.map((emp, idx) =>
                                 emp.empId === employee.empId
                                   ? { ...emp, status: !emp.status }
                                   : emp

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Account Settings Fix</title>
+</head>
+<body>
+    <h1>Test Account Settings Update</h1>
+    <button onclick="testUpdate()">Test Profile Update</button>
+    <div id="result"></div>
+
+    <script>
+        async function testUpdate() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing...';
+            
+            try {
+                // Test the same data structure that the frontend sends
+                const updateData = {
+                    name: 'Frontend Test Update',
+                    email: 'frontendtest@demo.com',
+                    role: 'Employee'
+                    // No photo data to avoid the 500 error
+                };
+                
+                const response = await fetch('http://localhost:3001/api/employee/profile/ES001', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updateData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div style="color: green;">✓ Success: ${result.message}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div style="color: red;">❌ Error: ${result.error}</div>`;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div style="color: red;">❌ Network Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

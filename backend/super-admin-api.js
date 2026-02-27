@@ -243,17 +243,27 @@ router.get('/payroll', async (req, res) => {
  */
 router.post('/payroll', async (req, res) => {
   try {
+    console.log('=== PAYROLL CREATE REQUEST ===');
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    
     const result = await superAdminConnector.createPayroll(req.body);
+    
+    console.log('Payroll created successfully, result:', result);
     res.status(201).json({
       success: true,
       data: result,
       message: 'Payroll record created successfully'
     });
   } catch (error) {
-    console.error('Error creating payroll record:', error);
+    console.error('=== ERROR CREATING PAYROLL ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    console.error('Error object:', error);
+    
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to create payroll record'
+      error: error.message || 'Failed to create payroll record',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });
@@ -264,18 +274,28 @@ router.post('/payroll', async (req, res) => {
  */
 router.put('/payroll/:id', async (req, res) => {
   try {
+    console.log('=== PAYROLL UPDATE REQUEST ===');
+    console.log('Payroll ID:', req.params.id);
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    
     const { id } = req.params;
     const result = await superAdminConnector.updatePayroll(id, req.body);
+    
+    console.log('Payroll updated successfully');
     res.json({
       success: true,
       data: result,
       message: 'Payroll record updated successfully'
     });
   } catch (error) {
-    console.error('Error updating payroll record:', error);
+    console.error('=== ERROR UPDATING PAYROLL ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to update payroll record'
+      error: error.message || 'Failed to update payroll record',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });
@@ -380,18 +400,28 @@ router.post('/projects', async (req, res) => {
  */
 router.put('/projects/:id', async (req, res) => {
   try {
+    console.log('=== PROJECT UPDATE REQUEST ===');
+    console.log('Project ID:', req.params.id);
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    
     const { id } = req.params;
     const result = await superAdminConnector.updateProject(id, req.body);
+    
+    console.log('Project updated successfully');
     res.json({
       success: true,
       data: result,
       message: 'Project updated successfully'
     });
   } catch (error) {
-    console.error('Error updating project:', error);
+    console.error('=== ERROR UPDATING PROJECT ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to update project'
+      error: error.message || 'Failed to update project',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });
@@ -448,17 +478,26 @@ router.get('/tasks', async (req, res) => {
  */
 router.post('/tasks', async (req, res) => {
   try {
+    console.log('=== TASK CREATE REQUEST ===');
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    
     const result = await superAdminConnector.createTask(req.body);
+    
+    console.log('Task created successfully');
     res.status(201).json({
       success: true,
       data: result,
       message: 'Task created successfully'
     });
   } catch (error) {
-    console.error('Error creating task:', error);
+    console.error('=== ERROR CREATING TASK ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to create task'
+      error: error.message || 'Failed to create task',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });
@@ -469,18 +508,28 @@ router.post('/tasks', async (req, res) => {
  */
 router.put('/tasks/:id', async (req, res) => {
   try {
+    console.log('=== TASK UPDATE REQUEST ===');
+    console.log('Task ID:', req.params.id);
+    console.log('Request body:', JSON.stringify(req.body, null, 2));
+    
     const { id } = req.params;
     const result = await superAdminConnector.updateTask(id, req.body);
+    
+    console.log('Task updated successfully');
     res.json({
       success: true,
       data: result,
       message: 'Task updated successfully'
     });
   } catch (error) {
-    console.error('Error updating task:', error);
+    console.error('=== ERROR UPDATING TASK ===');
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    
     res.status(500).json({
       success: false,
-      error: error.message || 'Failed to update task'
+      error: error.message || 'Failed to update task',
+      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });

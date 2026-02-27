@@ -90,18 +90,34 @@ export default function SuperAdminPayroll() {
     setEditSalary(null);
   };
 
-  const saveEdit = () => {
+  const saveEdit = async () => {
     if (editIndex === null) return;
-    setEmployees((prev) => {
-      const copy = [...prev];
-      copy[editIndex] = {
-        ...copy[editIndex],
-        details: { ...editSalary },
-        salary: calcNet(editSalary),
+    
+    try {
+      const employee = employees[editIndex];
+      const payrollData = {
+        basic_salary: Number(editSalary.basicSalary) || 0,
+        da: Number(editSalary.da) || 0,
+        hra: Number(editSalary.hra) || 0,
+        allowances: Number(editSalary.allowances) || 0,
+        other_earnings: Number(editSalary.otherEarnings) || 0,
+        deductions: Number(editSalary.deductions) || 0
       };
-      return copy;
-    });
-    closeEditModal();
+      
+      console.log('Updating payroll with data:', payrollData);
+      
+      // Save to database
+      await superAdminCRUD.updatePayroll(employee.id, payrollData);
+      
+      // Refresh the payroll list
+      await fetchPayroll();
+      
+      closeEditModal();
+      alert('Payroll updated successfully!');
+    } catch (error) {
+      console.error('Error updating payroll:', error);
+      alert('Failed to update payroll. Please try again.');
+    }
   };
 
   const handleEditChange = (key, value) => {
@@ -112,12 +128,26 @@ export default function SuperAdminPayroll() {
     }));
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const ok = window.confirm(
       "Delete this employee payroll? This action cannot be undone."
     );
     if (!ok) return;
-    setEmployees((prev) => prev.filter((e) => e.id !== id));
+    
+    try {
+      console.log('Deleting payroll with id:', id);
+      
+      // Delete from database
+      await superAdminCRUD.deletePayroll(id);
+      
+      // Refresh the payroll list
+      await fetchPayroll();
+      
+      alert('Payroll deleted successfully!');
+    } catch (error) {
+      console.error('Error deleting payroll:', error);
+      alert('Failed to delete payroll. Please try again.');
+    }
   };
 
   const openPayslip = (emp) => downloadPayslipPDF(emp, "Current");
@@ -237,30 +267,55 @@ export default function SuperAdminPayroll() {
     }));
   };
 
-  const handleAddEmployee = () => {
+  const handleAddEmployee = async () => {
     if (!newEmp.id || !newEmp.name) {
       alert("Please fill all required fields");
       return;
     }
-    const netSalary = calcNet(newEmp.details);
-    setEmployees((prev) => [...prev, { ...newEmp, salary: netSalary }]);
-    setShowCreateModal(false);
-    setNewEmp({
-      id: "",
-      name: "",
-      email: "",
-      phone: "",
-      designation: "",
-      joiningDate: "",
-      details: {
-        basic: "",
-        da: "",
-        hra: "",
-        allowances: "",
-        otherEarnings: "",
-        deductions: "",
-      },
-    });
+    
+    try {
+      // Prepare data for API
+      const payrollData = {
+        emp_id: newEmp.id,
+        basic_salary: Number(newEmp.details.basic) || 0,
+        da: Number(newEmp.details.da) || 0,
+        hra: Number(newEmp.details.hra) || 0,
+        allowances: Number(newEmp.details.allowances) || 0,
+        other_earnings: Number(newEmp.details.otherEarnings) || 0,
+        deductions: Number(newEmp.details.deductions) || 0
+      };
+      
+      console.log('Creating payroll with data:', payrollData);
+      
+      // Save to database
+      await superAdminCRUD.createPayroll(payrollData);
+      
+      // Refresh the payroll list
+      await fetchPayroll();
+      
+      setShowCreateModal(false);
+      setNewEmp({
+        id: "",
+        name: "",
+        email: "",
+        phone: "",
+        designation: "",
+        joiningDate: "",
+        details: {
+          basic: "",
+          da: "",
+          hra: "",
+          allowances: "",
+          otherEarnings: "",
+          deductions: "",
+        },
+      });
+      
+      alert('Payroll created successfully!');
+    } catch (error) {
+      console.error('Error creating payroll:', error);
+      alert('Failed to create payroll. Please try again.');
+    }
   };
 
   // --------- SUMMARY CARD CALCULATIONS -----------
@@ -431,7 +486,7 @@ export default function SuperAdminPayroll() {
                   handleNewEmpChange("joiningDate", e.target.value)
                 }
               />
-              <label>Basic</label>
+              <label>Basic Salary</label>
               <input
                 type="number"
                 value={newEmp.details.basic}
@@ -494,7 +549,7 @@ export default function SuperAdminPayroll() {
         </div>
       )}
 
-      {editIndex !== null && (
+      {editIndex !== null && editSalary && (
         <>
           <div className="modal-overlay" onClick={closeEditModal}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -505,16 +560,54 @@ export default function SuperAdminPayroll() {
                 </button>
               </div>
               <div className="modal-body">
-                {Object.keys(editSalary).map((key) => (
-                  <React.Fragment key={key}>
-                    <label>{key}</label>
-                    <input
-                      type="number"
-                      value={editSalary[key]}
-                      onChange={(e) => handleEditChange(key, e.target.value)}
-                    />
-                  </React.Fragment>
-                ))}
+                <div className="form-group">
+                  <label>Basic Salary</label>
+                  <input
+                    type="number"
+                    value={editSalary.basicSalary || 0}
+                    onChange={(e) => handleEditChange('basicSalary', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>DA</label>
+                  <input
+                    type="number"
+                    value={editSalary.da || 0}
+                    onChange={(e) => handleEditChange('da', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>HRA</label>
+                  <input
+                    type="number"
+                    value={editSalary.hra || 0}
+                    onChange={(e) => handleEditChange('hra', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Allowances</label>
+                  <input
+                    type="number"
+                    value={editSalary.allowances || 0}
+                    onChange={(e) => handleEditChange('allowances', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Other Earnings</label>
+                  <input
+                    type="number"
+                    value={editSalary.otherEarnings || 0}
+                    onChange={(e) => handleEditChange('otherEarnings', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Deductions</label>
+                  <input
+                    type="number"
+                    value={editSalary.deductions || 0}
+                    onChange={(e) => handleEditChange('deductions', e.target.value)}
+                  />
+                </div>
               </div>
               <div className="modal-actions">
                 <button className="modal-btn cancel" onClick={closeEditModal}>

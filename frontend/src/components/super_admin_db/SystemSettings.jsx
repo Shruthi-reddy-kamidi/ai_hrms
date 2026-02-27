@@ -9,6 +9,7 @@ import {
   Image,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import superAdminCRUD from "../../services/superAdminCRUD";
 import "./SystemSettings.css";
 
 const SystemSettings = () => {
@@ -76,12 +77,62 @@ const SystemSettings = () => {
   const [formData, setFormData] = useState(settings);
 
   useEffect(() => {
-    const storedSettings = localStorage.getItem("system_settings");
-    if (storedSettings) {
-      setSettings(JSON.parse(storedSettings));
-      setFormData(JSON.parse(storedSettings));
-    }
+    fetchSystemSettings();
   }, []);
+
+  const fetchSystemSettings = async () => {
+    try {
+      const [companyInfo, securitySettings, departments, systemConfig] = await Promise.all([
+        superAdminCRUD.getCompanyInfo(),
+        superAdminCRUD.getSecuritySettings(),
+        superAdminCRUD.getDepartments(),
+        superAdminCRUD.getSystemConfig()
+      ]);
+
+      const dbSettings = {
+        company: {
+          name: companyInfo?.name || "HRMS Company",
+          address: companyInfo?.address || "123 Business St.",
+          phone: companyInfo?.phone || "123-456-7890",
+          email: companyInfo?.email || "admin@hrms.com",
+          website: companyInfo?.website || "www.hrmscompany.com",
+          registrationNumber: companyInfo?.registration_number || "REG123456",
+        },
+        security: {
+          passwordPolicy: {
+            minLength: securitySettings?.password_min_length || 8,
+            requireSpecialChar: true,
+            requireNumber: true,
+            requireUppercase: true,
+            expiryDays: securitySettings?.password_expiry_days || 90,
+          },
+          sessionTimeout: securitySettings?.session_timeout || 30,
+          maxLoginAttempts: securitySettings?.max_login_attempts || 3,
+          twoFactorAuth: securitySettings?.two_factor_auth || false,
+          ipWhitelist: [],
+        },
+        departments: departments?.map(dept => ({
+          id: dept.id,
+          name: dept.name,
+          head: dept.head,
+          employees: dept.employees,
+          budget: dept.budget
+        })) || settings.departments,
+        system: {
+          emailNotifications: systemConfig?.email_notifications ?? true,
+          backupFrequency: systemConfig?.backup_frequency || "daily",
+          retentionPeriod: systemConfig?.retention_period || 30,
+          maintenanceWindow: systemConfig?.maintenance_window || "00:00-02:00",
+        },
+        roles: settings.roles // Keep existing roles for now
+      };
+
+      setSettings(dbSettings);
+      setFormData(dbSettings);
+    } catch (error) {
+      console.error('Error fetching system settings:', error);
+    }
+  };
 
   const handleChange = (section, field, value) => {
     setFormData((prev) => ({
@@ -93,10 +144,29 @@ const SystemSettings = () => {
     }));
   };
 
-  const handleSave = () => {
-    setSettings(formData);
-    localStorage.setItem("system_settings", JSON.stringify(formData));
-    setIsEditing(false);
+  const handleSave = async () => {
+    try {
+      await Promise.all([
+        superAdminCRUD.updateCompanyInfo(formData.company),
+        superAdminCRUD.updateSecuritySettings({
+          passwordMinLength: formData.security.passwordPolicy.minLength,
+          sessionTimeout: formData.security.sessionTimeout,
+          maxLoginAttempts: formData.security.maxLoginAttempts,
+          passwordExpiryDays: formData.security.passwordPolicy.expiryDays,
+          twoFactorAuth: formData.security.twoFactorAuth
+        }),
+        superAdminCRUD.updateDepartments(formData.departments),
+        superAdminCRUD.updateSystemConfig(formData.system)
+      ]);
+
+      setSettings(formData);
+      localStorage.setItem("system_settings", JSON.stringify(formData));
+      setIsEditing(false);
+      alert('System settings updated successfully!');
+    } catch (error) {
+      console.error('Error updating system settings:', error);
+      alert('Failed to update system settings');
+    }
   };
 
   return (

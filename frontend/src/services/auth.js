@@ -18,6 +18,10 @@ export const auth = {
     return localStorage.getItem("hrms_logged_in") === "true";
   },
 
+  isAuthenticated: async () => {
+    return localStorage.getItem("hrms_logged_in") === "true";
+  },
+
   getUser: () => {
     const user = localStorage.getItem("current_user");
     return user ? JSON.parse(user) : null;

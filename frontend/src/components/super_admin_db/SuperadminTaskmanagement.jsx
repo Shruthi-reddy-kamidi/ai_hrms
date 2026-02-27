@@ -105,28 +105,36 @@ export default function SuperadminTaskManagement() {
 
   const handleAddTask = async () => {
     try {
+      // Convert status to match database enum values
+      const statusMap = {
+        'pending': 'Not Started',
+        'in-progress': 'In Progress',
+        'in progress': 'In Progress',
+        'completed': 'Completed',
+        'assign': 'Assign to Someone'
+      };
+
       // Transform data to match backend API expectations
       const apiTaskData = {
         project_id: taskData.projectId,
         task_name: taskData.taskName,
         description: taskData.description,
-        handled_by: taskData.assignedTo,
-        status: taskData.status,
-        end_date: taskData.dueDate
+        handled_by: taskData.assignedTo || taskData.handledBy,
+        status: statusMap[taskData.status?.toLowerCase()] || 'Not Started',
+        end_date: taskData.dueDate || taskData.endDate
       };
 
       if (editIndex !== null) {
         const task = tasks[editIndex];
-        if (task.id) {
-          await superAdminCRUD.updateTask(task.id, apiTaskData);
-        }
-        const updated = [...tasks];
-        updated[editIndex] = { ...taskData, id: task.id };
-        setTasks(updated);
+        await superAdminCRUD.updateTask(task.id, apiTaskData);
+        alert('Task updated successfully!');
       } else {
-        const result = await superAdminCRUD.createTask(apiTaskData);
-        await fetchTasks(); // Refresh the tasks list to get updated data with project names
+        await superAdminCRUD.createTask(apiTaskData);
+        alert('Task created successfully!');
       }
+      
+      // Refresh tasks from database
+      await fetchTasks();
       setShowTaskModal(false);
     } catch (error) {
       console.error('Error saving task:', error);
@@ -138,10 +146,11 @@ export default function SuperadminTaskManagement() {
     if (window.confirm("Are you sure to delete this task?")) {
       try {
         const task = tasks[index];
-        if (task.id) {
-          await superAdminCRUD.deleteTask(task.id);
-        }
-        setTasks((prev) => prev.filter((_, i) => i !== index));
+        await superAdminCRUD.deleteTask(task.id);
+        
+        // Refresh tasks from database
+        await fetchTasks();
+        alert('Task deleted successfully!');
       } catch (error) {
         console.error('Error deleting task:', error);
         alert('Failed to delete task. Please try again.');
@@ -188,8 +197,8 @@ export default function SuperadminTaskManagement() {
                 </td>
               </tr>
             ) : (
-              tasks.map((t, idx) => (
-                <tr key={idx}>
+              tasks.map((t) => (
+                <tr key={t.id || t.taskName}>
                   <td>{t.projectName || t.projectId || '-'}</td>
                   <td>{t.taskName || '-'}</td>
                   <td>{t.createdBy || t.assignedTo || '-'}</td>

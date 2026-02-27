@@ -218,11 +218,11 @@ class SuperAdminDBConnector {
       SELECT 
         p.id,
         p.emp_id as employeeId,
-        e.emp_name as employeeName,
-        e.emp_email as employeeEmail,
-        e.emp_phone as employeePhone,
-        e.emp_role as designation,
-        e.joining_date as joiningDate,
+        COALESCE(e.emp_name, CONCAT('Employee ', p.emp_id)) as employeeName,
+        COALESCE(e.emp_email, '') as employeeEmail,
+        COALESCE(e.emp_phone, '') as employeePhone,
+        COALESCE(e.emp_role, 'Employee') as designation,
+        COALESCE(e.joining_date, CURDATE()) as joiningDate,
         p.basic_salary as basicSalary,
         p.da,
         p.hra,
@@ -249,6 +249,8 @@ class SuperAdminDBConnector {
    * Create a payroll record
    */
   async createPayroll(payrollData) {
+    console.log('Creating payroll with data:', payrollData);
+    
     const {
       emp_id,
       basic_salary,
@@ -259,21 +261,39 @@ class SuperAdminDBConnector {
       deductions = 0
     } = payrollData;
 
-    const netSalary = (basic_salary + da + hra + allowances + other_earnings) - deductions;
+    // Validate required fields
+    if (!emp_id) {
+      throw new Error('emp_id is required for payroll creation');
+    }
     
+    if (basic_salary === undefined || basic_salary === null) {
+      throw new Error('basic_salary is required for payroll creation');
+    }
+
+    // Don't pass net_salary to INSERT - it's a GENERATED COLUMN in the database
+    // MySQL will calculate it automatically
     const sql = `
       INSERT INTO payroll 
-      (emp_id, basic_salary, da, hra, allowances, other_earnings, deductions, net_salary)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      (emp_id, basic_salary, da, hra, allowances, other_earnings, deductions)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
     
-    return this.query(sql, [emp_id, basic_salary, da, hra, allowances, other_earnings, deductions, netSalary]);
+    try {
+      const result = await this.query(sql, [emp_id, basic_salary, da, hra, allowances, other_earnings, deductions]);
+      console.log('Payroll created successfully:', result);
+      return result;
+    } catch (err) {
+      console.error('Database error creating payroll:', err.message);
+      throw err;
+    }
   }
 
   /**
    * Update a payroll record
    */
   async updatePayroll(payrollId, payrollData) {
+    console.log('Updating payroll ID:', payrollId, 'with data:', payrollData);
+    
     const updates = [];
     const values = [];
 
@@ -286,23 +306,26 @@ class SuperAdminDBConnector {
       }
     }
 
-    // Recalculate net_salary
-    if (Object.keys(payrollData).some(k => ['basic_salary', 'da', 'hra', 'allowances', 'other_earnings', 'deductions'].includes(k))) {
-      updates.push('net_salary = ?');
-      const salary = payrollData.basic_salary || 0;
-      const da = payrollData.da || 0;
-      const hra = payrollData.hra || 0;
-      const allowances = payrollData.allowances || 0;
-      const other = payrollData.other_earnings || 0;
-      const deductions = payrollData.deductions || 0;
-      values.push((salary + da + hra + allowances + other) - deductions);
-    }
+    // Don't try to update net_salary - it's a GENERATED COLUMN, MySQL will recalculate it automatically
+    // The database will automatically recalculate net_salary when we update the salary components
 
-    if (updates.length === 0) return null;
+    if (updates.length === 0) {
+      console.log('No fields to update for payroll:', payrollId);
+      return null;
+    }
 
     values.push(payrollId);
     const sql = `UPDATE payroll SET ${updates.join(', ')} WHERE id = ?`;
-    return this.query(sql, values);
+    console.log('Update SQL:', sql, 'Values:', values);
+    
+    try {
+      const result = await this.query(sql, values);
+      console.log('Payroll updated successfully:', result);
+      return result;
+    } catch (err) {
+      console.error('Error updating payroll:', err.message);
+      throw err;
+    }
   }
 
   /**
@@ -365,15 +388,39 @@ class SuperAdminDBConnector {
    * Create a project
    */
   async createProject(projectData) {
-    const { project_name, description, start_date, end_date, status = 'active' } = projectData;
+    const { 
+      project_name, 
+      description, 
+      start_date, 
+      end_date, 
+      status = 'active',
+      client_name = '',
+      project_budget = 0,
+      priority = 'Medium',
+      project_handled_by = '',
+      team_members = ''
+    } = projectData;
     
-    const sql = `
-      INSERT INTO projects 
-      (project_name, description, start_date, end_date, status)
-      VALUES (?, ?, ?, ?, ?)
-    `;
-    
-    return this.query(sql, [project_name, description, start_date, end_date, status]);
+    // First check if projects table exists and what columns it has
+    try {
+      const sql = `
+        INSERT INTO projects 
+        (project_name, description, start_date, end_date, status, client_name, project_budget, priority, project_handled_by, team_members)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
+      
+      return this.query(sql, [project_name, description, start_date, end_date, status, client_name, project_budget, priority, project_handled_by, team_members]);
+    } catch (error) {
+      // Fallback to basic fields if extended fields don't exist
+      console.log('Trying basic project creation:', error.message);
+      const basicSql = `
+        INSERT INTO projects 
+        (project_name, description, start_date, end_date, status)
+        VALUES (?, ?, ?, ?, ?)
+      `;
+      
+      return this.query(basicSql, [project_name, description, start_date, end_date, status]);
+    }
   }
 
   /**
@@ -443,7 +490,14 @@ class SuperAdminDBConnector {
    * Create a task
    */
   async createTask(taskData) {
+    console.log('Creating task with data:', taskData);
+    
     const { project_id, task_name, description, handled_by, status = 'Not Started', end_date } = taskData;
+    
+    // Validate required fields
+    if (!task_name) {
+      throw new Error('task_name is required for task creation');
+    }
     
     const sql = `
       INSERT INTO tasks 
@@ -451,7 +505,14 @@ class SuperAdminDBConnector {
       VALUES (?, ?, ?, ?, ?, ?)
     `;
     
-    return this.query(sql, [project_id, task_name, description, handled_by, status, end_date]);
+    try {
+      const result = await this.query(sql, [project_id, task_name, description, handled_by, status, end_date]);
+      console.log('Task created successfully:', result);
+      return result;
+    } catch (err) {
+      console.error('Database error creating task:', err.message);
+      throw err;
+    }
   }
 
   /**
@@ -775,6 +836,77 @@ class SuperAdminDBConnector {
       ORDER BY e.emp_name ASC
     `;
     return this.query(sql);
+  }
+
+  // ==================== SYSTEM SETTINGS ====================
+
+  async getCompanyInfo() {
+    const sql = `SELECT * FROM company_information LIMIT 1`;
+    const results = await this.query(sql);
+    return results[0] || null;
+  }
+
+  async updateCompanyInfo(companyData) {
+    const { name, address, phone, email, website, registrationNumber } = companyData;
+    const sql = `
+      INSERT INTO company_information (name, address, phone, email, website, registration_number)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+      name = VALUES(name), address = VALUES(address), phone = VALUES(phone),
+      email = VALUES(email), website = VALUES(website), registration_number = VALUES(registration_number)
+    `;
+    return this.query(sql, [name, address, phone, email, website, registrationNumber]);
+  }
+
+  async getSecuritySettings() {
+    const sql = `SELECT * FROM security_settings LIMIT 1`;
+    const results = await this.query(sql);
+    return results[0] || null;
+  }
+
+  async updateSecuritySettings(securityData) {
+    const { passwordMinLength, sessionTimeout, maxLoginAttempts, passwordExpiryDays, twoFactorAuth } = securityData;
+    const sql = `
+      INSERT INTO security_settings (password_min_length, session_timeout, max_login_attempts, password_expiry_days, two_factor_auth)
+      VALUES (?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+      password_min_length = VALUES(password_min_length), session_timeout = VALUES(session_timeout),
+      max_login_attempts = VALUES(max_login_attempts), password_expiry_days = VALUES(password_expiry_days),
+      two_factor_auth = VALUES(two_factor_auth)
+    `;
+    return this.query(sql, [passwordMinLength, sessionTimeout, maxLoginAttempts, passwordExpiryDays, twoFactorAuth]);
+  }
+
+  async getDepartments() {
+    const sql = `SELECT * FROM department_management ORDER BY name ASC`;
+    return this.query(sql);
+  }
+
+  async updateDepartments(departments) {
+    await this.query('DELETE FROM department_management');
+    for (const dept of departments) {
+      const sql = `INSERT INTO department_management (name, head, employees, budget) VALUES (?, ?, ?, ?)`;
+      await this.query(sql, [dept.name, dept.head, dept.employees, dept.budget]);
+    }
+    return true;
+  }
+
+  async getSystemConfig() {
+    const sql = `SELECT * FROM system_configuration LIMIT 1`;
+    const results = await this.query(sql);
+    return results[0] || null;
+  }
+
+  async updateSystemConfig(configData) {
+    const { emailNotifications, backupFrequency, retentionPeriod, maintenanceWindow } = configData;
+    const sql = `
+      INSERT INTO system_configuration (email_notifications, backup_frequency, retention_period, maintenance_window)
+      VALUES (?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+      email_notifications = VALUES(email_notifications), backup_frequency = VALUES(backup_frequency),
+      retention_period = VALUES(retention_period), maintenance_window = VALUES(maintenance_window)
+    `;
+    return this.query(sql, [emailNotifications, backupFrequency, retentionPeriod, maintenanceWindow]);
   }
 }
 

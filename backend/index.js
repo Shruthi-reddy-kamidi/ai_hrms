@@ -17,11 +17,77 @@ const app = express();
 const PORT = 3001;
 
 app.use(cors());
-app.use(express.json());
+// Increase JSON and URL-encoded payload limits to 50MB for photo uploads
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Test root route to verify server is responding
 app.get('/', (req, res) => {
   res.json({ message: 'Server is running!' });
+});
+
+// Auth endpoints
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    console.log('Login attempt for:', email);
+    
+    // Check employees table for login credentials, then get corresponding users table entry
+    const [employees] = await pool.execute(
+      'SELECT emp_id, emp_name, emp_email, emp_role FROM employees WHERE login_email = ? AND login_password = ?',
+      [email, password]
+    );
+    
+    if (employees.length > 0) {
+      const employee = employees[0];
+      
+      // Find corresponding user in users table by emp_id
+      const [users] = await pool.execute(
+        'SELECT slno, name, email, emp_id, emp_role FROM users WHERE emp_id = ?',
+        [employee.emp_id]
+      );
+      
+      let user;
+      if (users.length > 0) {
+        // Use existing user from users table
+        const userRecord = users[0];
+        user = {
+          id: userRecord.slno,
+          emp_id: userRecord.emp_id,
+          name: userRecord.name,
+          email: userRecord.email,
+          role: userRecord.emp_role.toLowerCase()
+        };
+      } else {
+        // Create new user record in users table
+        const [insertResult] = await pool.execute(
+          'INSERT INTO users (name, email, emp_id, emp_role) VALUES (?, ?, ?, ?)',
+          [employee.emp_name, employee.emp_email, employee.emp_id, employee.emp_role]
+        );
+        
+        user = {
+          id: insertResult.insertId,
+          emp_id: employee.emp_id,
+          name: employee.emp_name,
+          email: employee.emp_email,
+          role: employee.emp_role.toLowerCase()
+        };
+      }
+      
+      console.log('Login successful for user:', user);
+      res.json({ success: true, user });
+    } else {
+      console.log('Invalid credentials for:', email);
+      res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ success: false, message: 'Login failed' });
+  }
+});
+
+app.post('/api/auth/signup', async (req, res) => {
+  res.status(501).json({ message: 'Signup not implemented yet' });
 });
 
 // Register API routes

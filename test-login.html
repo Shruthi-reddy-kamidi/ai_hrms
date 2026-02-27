@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login Setup</title>
+</head>
+<body>
+    <h1>HRMS Login Test</h1>
+    <p>This page will set up a logged-in user and redirect to account settings</p>
+    
+    <script>
+        // Initialize demo users in localStorage
+        const demoUsers = [
+            {
+                id: 'SA001',
+                name: 'Super Admin',
+                email: 'superadmin@demo.com',
+                password: 'super123',
+                department: 'Executive',
+                position: 'System Administrator',
+                phone: '+1 234-567-8900',
+                address: '123 Admin Street',
+                role: 'superadmin'
+            },
+            {
+                id: 'ADM001',
+                name: 'Admin User',
+                email: 'admin@demo.com',
+                password: 'admin123',
+                department: 'Administration',
+                position: 'Department Administrator',
+                phone: '+1 234-567-8901',
+                address: '456 Admin Avenue',
+                role: 'admin'
+            },
+            {
+                id: 'EMP001',
+                name: 'Employee User',
+                email: 'employee@demo.com',
+                password: 'emp123',
+                department: 'IT',
+                position: 'Software Developer',
+                phone: '+1 234-567-8902',
+                address: '789 Employee Lane',
+                role: 'employee'
+            }
+        ];
+        
+        // Set demo users
+        localStorage.setItem('demo_users', JSON.stringify(demoUsers));
+        
+        // Log in as employee
+        const employee = demoUsers[2];
+        localStorage.setItem('hrms_logged_in', 'true');
+        localStorage.setItem('current_user', JSON.stringify(employee));
+        localStorage.setItem('hrms_user_role', employee.role);
+        localStorage.setItem('userId', employee.id);
+        
+        // Dispatch auth change event
+        window.dispatchEvent(new Event('auth_change'));
+        
+        console.log('Logged in as:', employee);
+        console.log('Redirecting to account settings...');
+        
+        // Redirect to account settings after a short delay
+        setTimeout(() => {
+            window.location.href = 'http://localhost:5173/employee_db/account-settings';
+        }, 500);
+    </script>
+</body>
+</html>

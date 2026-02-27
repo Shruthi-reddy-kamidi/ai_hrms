@@ -403,6 +403,88 @@ class SuperAdminCRUD {
       throw error;
     }
   }
+
+  // ==================== SYSTEM SETTINGS ====================
+
+  async getCompanyInfo() {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/company-info`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching company info:', error);
+      return null;
+    }
+  }
+
+  async updateCompanyInfo(companyData) {
+    try {
+      const response = await axios.put(`${API_BASE_URL}/company-info`, companyData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating company info:', error);
+      throw error;
+    }
+  }
+
+  async getSecuritySettings() {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/security-settings`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching security settings:', error);
+      return null;
+    }
+  }
+
+  async updateSecuritySettings(securityData) {
+    try {
+      const response = await axios.put(`${API_BASE_URL}/security-settings`, securityData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating security settings:', error);
+      throw error;
+    }
+  }
+
+  async getDepartments() {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/departments`);
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching departments:', error);
+      return [];
+    }
+  }
+
+  async updateDepartments(departments) {
+    try {
+      const response = await axios.put(`${API_BASE_URL}/departments`, { departments });
+      return response.data;
+    } catch (error) {
+      console.error('Error updating departments:', error);
+      throw error;
+    }
+  }
+
+  async getSystemConfig() {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/system-config`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching system config:', error);
+      return null;
+    }
+  }
+
+  async updateSystemConfig(configData) {
+    try {
+      const response = await axios.put(`${API_BASE_URL}/system-config`, configData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating system config:', error);
+      throw error;
+    }
+  }
 }
 
 export default new SuperAdminCRUD();

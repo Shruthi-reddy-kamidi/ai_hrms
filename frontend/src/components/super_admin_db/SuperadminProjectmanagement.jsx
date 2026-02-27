@@ -69,18 +69,50 @@ export default function SuperAdminProjectManagement() {
 
   const handleAddProject = async () => {
     try {
+      // Convert ISO dates to YYYY-MM-DD format for database
+      const formatDate = (dateString) => {
+        if (!dateString) return null;
+        const date = new Date(dateString);
+        return date.toISOString().split('T')[0];
+      };
+
+      // Map status values to database enum values
+      const statusMap = {
+        'active': 'Active',
+        'Active': 'Active',
+        'completed': 'Completed',
+        'Completed': 'Completed',
+        'on hold': 'On Hold',
+        'on-hold': 'On Hold',
+        'On Hold': 'On Hold',
+        'cancelled': 'Cancelled',
+        'Cancelled': 'Cancelled'
+      };
+
+      const apiData = {
+        project_name: projectData.projectName,
+        description: projectData.description,
+        start_date: formatDate(projectData.startDate),
+        end_date: formatDate(projectData.endDate),
+        status: statusMap[projectData.status] || 'Active',
+        client_name: projectData.clientName || '',
+        project_budget: projectData.projectBudget || 0,
+        priority: projectData.priority || 'Medium',
+        project_handled_by: projectData.projectHandledBy || '',
+        team_members: JSON.stringify(projectData.teamMembers || [])
+      };
+      
       if (editIndex !== null) {
         const project = projects[editIndex];
-        if (project.id) {
-          await superAdminCRUD.updateProject(project.id, projectData);
-        }
-        const updated = [...projects];
-        updated[editIndex] = projectData;
-        setProjects(updated);
+        await superAdminCRUD.updateProject(project.id, apiData);
+        alert('Project updated successfully!');
       } else {
-        const result = await superAdminCRUD.createProject(projectData);
-        setProjects((prev) => [...prev, { ...projectData, id: result.data?.id }]);
+        await superAdminCRUD.createProject(apiData);
+        alert('Project created successfully!');
       }
+      
+      // Refresh projects from database
+      await fetchProjects();
       setShowProjectModal(false);
     } catch (error) {
       console.error('Error saving project:', error);
@@ -92,10 +124,11 @@ export default function SuperAdminProjectManagement() {
     if (window.confirm("Are you sure to delete this project?")) {
       try {
         const project = projects[index];
-        if (project.id) {
-          await superAdminCRUD.deleteProject(project.id);
-        }
-        setProjects((prev) => prev.filter((_, i) => i !== index));
+        await superAdminCRUD.deleteProject(project.id);
+        
+        // Refresh projects from database
+        await fetchProjects();
+        alert('Project deleted successfully!');
       } catch (error) {
         console.error('Error deleting project:', error);
         alert('Failed to delete project. Please try again.');

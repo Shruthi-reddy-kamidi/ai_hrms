@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Camera, Save, X } from "lucide-react";
+import employeeCRUD from "../../services/employeeCRUD";
 import "./AccountSettings.css";
 
 const AccountSettings = () => {
@@ -19,20 +20,67 @@ const AccountSettings = () => {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("current_user"));
-    if (userData) {
-      setUser(userData);
-      setFormData({
-        ...formData,
-        empName: userData.empName || "",
-        empEmail: userData.empEmail || "",
-        empId: userData.empId || "",
-        empRole: userData.empRole || "",
-        profileImage: userData.profileImage || null,
-      });
-    }
-    // eslint-disable-next-line
+    fetchUserData();
   }, []);
+
+  const fetchUserData = async () => {
+    try {
+      const currentUser = JSON.parse(localStorage.getItem('current_user') || '{}');
+      
+      // Map user to numeric ID for API calls
+      let userId;
+      if (currentUser.id === 'ES001' || currentUser.email === 'employee@demo.com') {
+        userId = 1;
+      } else if (currentUser.id === 'AD001' || currentUser.email === 'admin@demo.com') {
+        userId = 2;
+      } else if (currentUser.id === 'SA001' || currentUser.email === 'superadmin@demo.com') {
+        userId = 3;
+      } else {
+        userId = 1; // Default fallback
+      }
+      
+      console.log('Current user from localStorage:', currentUser);
+      console.log('Using userId for profile fetch:', userId);
+      
+      console.log('Fetching profile for userId:', userId);
+      
+      const userData = await employeeCRUD.getUserProfile(userId);
+      console.log('Received user data:', userData);
+      
+      if (userData) {
+        console.log('Setting user data:', userData);
+        // Store original photo format for comparison
+        const userDataWithPhoto = {
+          ...userData,
+          photo: userData.photo ? (userData.photo.startsWith('data:') ? userData.photo : `data:image/jpeg;base64,${userData.photo}`) : null
+        };
+        setUser(userDataWithPhoto);
+        // Convert base64 photo to data URL format for display
+        let profileImageUrl = null;
+        if (userData.photo) {
+          profileImageUrl = userData.photo.startsWith('data:') 
+            ? userData.photo 
+            : `data:image/jpeg;base64,${userData.photo}`;
+        }
+        
+        setFormData({
+          ...formData,
+          empName: userData.name || "",
+          empEmail: userData.email || "",
+          empId: userData.id || userData.emp_id || userId,
+          empRole: userData.emp_role || userData.role || "Employee",
+          profileImage: profileImageUrl,
+        });
+        console.log('User data loaded successfully');
+      } else {
+        console.warn('No user data returned');
+        setError('Failed to load user profile');
+      }
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+      setError('Error loading profile: ' + error.message);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -56,7 +104,7 @@ const AccountSettings = () => {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setError("");
     setSuccess("");
 
@@ -80,32 +128,70 @@ const AccountSettings = () => {
       }
     }
 
-    // Update user object
-    const updatedUser = { ...user, ...formData };
+    try {
+      const currentUser = JSON.parse(localStorage.getItem('current_user') || '{}');
+      
+      // Map user to numeric ID for API calls
+      let userId;
+      if (currentUser.id === 'ES001' || currentUser.email === 'employee@demo.com') {
+        userId = 1;
+      } else if (currentUser.id === 'AD001' || currentUser.email === 'admin@demo.com') {
+        userId = 2;
+      } else if (currentUser.id === 'SA001' || currentUser.email === 'superadmin@demo.com') {
+        userId = 3;
+      } else {
+        userId = 1; // Default fallback
+      }
+      
+      console.log('Using userId for profile update:', userId);
+      
+      const updateData = {
+        name: formData.empName,
+        email: formData.empEmail,
+        role: formData.empRole
+      };
+      
+      // Only include photo if it's a new upload (not the existing database photo)
+      if (formData.profileImage && formData.profileImage !== user.photo && formData.profileImage.startsWith('data:')) {
+        updateData.photo = formData.profileImage;
+      }
+      
+      if (formData.newPassword) {
+        updateData.password = formData.newPassword;
+      }
 
-    // Don’t save raw passwords to localStorage (demo only)
-    delete updatedUser.currentPassword;
-    delete updatedUser.newPassword;
-    delete updatedUser.confirmPassword;
+      const response = await employeeCRUD.updateUserProfile(userId, updateData);
+      console.log('Profile update response:', response);
+      
+      // Refresh user data after successful update
+      await fetchUserData();
+      setIsEditing(false);
 
-    localStorage.setItem("current_user", JSON.stringify(updatedUser));
-    setUser(updatedUser);
-    setIsEditing(false);
+      setFormData((prev) => ({
+        ...prev,
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      }));
 
-    // Clear password fields after save
-    setFormData((prev) => ({
-      ...prev,
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    }));
+      // Update localStorage with new user data
+      const storedUser = JSON.parse(localStorage.getItem('current_user') || '{}');
+      const updatedCurrentUser = {
+        ...storedUser,
+        name: formData.empName,
+        email: formData.empEmail,
+        role: formData.empRole
+      };
+      localStorage.setItem("current_user", JSON.stringify(updatedCurrentUser));
 
-    // Dispatch event to update navbar
-    window.dispatchEvent(new Event("userUpdated"));
-
-    // Show success message
-    setSuccess("Profile updated successfully!");
-    setTimeout(() => setSuccess(""), 3000); // Auto-hide after 3 sec
+      window.dispatchEvent(new Event("userUpdated"));
+      setSuccess("Profile updated successfully!");
+      setTimeout(() => setSuccess(""), 3000);
+      setIsEditing(false);
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      setError("Failed to update profile. Please try again.");
+    }
   };
 
   if (!user) return <div>Loading...</div>;
@@ -128,7 +214,17 @@ const AccountSettings = () => {
               className="cancel-button"
               onClick={() => {
                 setIsEditing(false);
-                setFormData(user);
+                // Reset form data to original user data
+                setFormData({
+                  empName: user.name || "",
+                  empEmail: user.email || "",
+                  empId: user.id || user.emp_id || "",
+                  empRole: user.emp_role || user.role || "Employee",
+                  profileImage: user.photo || null,
+                  currentPassword: "",
+                  newPassword: "",
+                  confirmPassword: "",
+                });
                 setError("");
                 setSuccess("");
               }}
